@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Book Tutorial E-Purchasing | BPBJ Kota Surakarta</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: #0a1628;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(30,64,175,0.35) 0%, transparent 70%),
+    linear-gradient(180deg, #0a1628 0%, #0f2044 100%);
+  pointer-events: none; z-index: 0;
+}
+
+/* TOP BAR */
+.topbar {
+  position: relative; z-index: 10;
+  width: 100%; max-width: 960px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px 0;
+}
+.tb-brand { display: flex; align-items: center; gap: 10px; }
+.tb-icon { width: 38px; height: 38px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.tb-name strong { display: block; font-size: 13px; font-weight: 700; color: #fff; }
+.tb-name span   { display: block; font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 1px; }
+.tb-pill { background: rgba(245,158,11,0.2); border: 1px solid rgba(245,158,11,0.4); color: #fbbf24; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
+
+/* PROGRESS */
+.progress-bar-wrap {
+  position: relative; z-index: 10;
+  width: 100%; max-width: 960px;
+  padding: 14px 20px 0;
+  display: flex; align-items: center; gap: 12px;
+}
+.pg-label { color: rgba(255,255,255,0.45); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.pg-track { flex: 1; height: 3px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+.pg-fill  { height: 100%; background: linear-gradient(90deg, #3b82f6, #f59e0b); border-radius: 99px; transition: width 0.5s ease; }
+.pg-count { color: rgba(255,255,255,0.45); font-size: 11px; font-weight: 600; white-space: nowrap; }
+
+/* BOOK STAGE */
+.book-stage {
+  position: relative; z-index: 10;
+  width: 100%; max-width: 960px;
+  padding: 20px 20px 0;
+}
+.book-stage::after {
+  content: '';
+  display: block; height: 18px;
+  background: radial-gradient(ellipse 60% 100% at 50% 0%, rgba(0,0,0,0.5) 0%, transparent 100%);
+  border-radius: 0 0 50% 50%; margin: 0 40px;
+}
+
+/* THE BOOK */
+.book {
+  width: 100%; min-height: 540px;
+  border-radius: 4px 12px 12px 4px;
+  box-shadow: -6px 0 0 #1a2744, -10px 0 0 #1e3060, -14px 0 0 #243575,
+    0 20px 60px rgba(0,0,0,0.6), 0 8px 24px rgba(0,0,0,0.4);
+  overflow: hidden; position: relative;
+}
+.book::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 6px;
+  background: linear-gradient(180deg, #1e3a8a, #1d4ed8);
+  z-index: 20; box-shadow: inset -2px 0 4px rgba(0,0,0,0.3);
+}
+
+/* SLIDES — each slide is 100% width, hidden by default */
+.slide {
+  display: none;
+  width: 100%; min-height: 540px;
+}
+.slide.active {
+  display: flex; /* show as flex row (left+right pages) */
+}
+
+/* Page halves */
+.pg-l, .pg-r {
+  flex: 1; min-height: 540px; overflow: hidden; position: relative;
+}
+.pg-l { border-right: 1px solid #d1d5db; box-shadow: inset -4px 0 8px rgba(0,0,0,0.06); }
+
+/* Full-width pages (cover / back) */
+.slide.full .pg-r { flex: 1 1 100%; }
+
+/* ── COVER ── */
+.cover-page {
+  background: linear-gradient(145deg, #0a1929 0%, #0f2847 45%, #0d47a1 100%);
+  height: 100%; min-height: 540px; padding: 44px 48px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.cover-page::before { content: ''; position: absolute; top: -80px; right: -80px; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, rgba(66,165,245,0.22) 0%, transparent 65%); }
+.cv-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4); color: #fbbf24; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 4px 12px; border-radius: 99px; width: fit-content; margin-bottom: 20px; }
+.cv-title { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 900; color: #fff; line-height: 1.15; margin-bottom: 12px; position: relative; z-index: 1; }
+.cv-title em { color: #fbbf24; font-style: normal; }
+.cv-sub { font-size: 13px; color: rgba(255,255,255,0.68); line-height: 1.7; max-width: 360px; margin-bottom: 24px; position: relative; z-index: 1; }
+.cv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; position: relative; z-index: 1; }
+.cv-chip { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: rgba(255,255,255,0.82); font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 8px; }
+.cv-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.1); position: relative; z-index: 1; }
+.cv-footer-text { color: rgba(255,255,255,0.5); font-size: 11px; }
+.cv-footer-text strong { color: #fff; display: block; font-size: 13px; font-weight: 700; }
+.cv-btn { background: #f59e0b; color: #78350f; border: none; border-radius: 9px; padding: 11px 22px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 7px; }
+.cv-btn:hover { background: #fbbf24; transform: translateY(-1px); }
+
+/* ── BACK COVER ── */
+.back-page {
+  background: linear-gradient(145deg, #0a1929 0%, #1e3a8a 100%);
+  height: 100%; min-height: 540px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 48px; position: relative; overflow: hidden;
+}
+.back-page::before { content: ''; position: absolute; width: 380px; height: 380px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.05); top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.bp-icon  { font-size: 52px; margin-bottom: 16px; position: relative; z-index: 1; }
+.bp-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 10px; position: relative; z-index: 1; }
+.bp-sub   { font-size: 13px; color: rgba(255,255,255,0.6); max-width: 300px; line-height: 1.7; margin-bottom: 24px; position: relative; z-index: 1; }
+.bp-btn { background: #f59e0b; color: #78350f; border: none; border-radius: 9px; padding: 11px 24px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; transition: all 0.2s; position: relative; z-index: 1; }
+.bp-btn:hover { background: #fbbf24; }
+.bp-copy { position: absolute; bottom: 18px; font-size: 10px; color: rgba(255,255,255,0.25); z-index: 1; }
+
+/* ── TOC PAGE ── */
+.toc-page {
+  background: linear-gradient(180deg, #f8faff 0%, #fff 100%);
+  height: 100%; min-height: 540px; padding: 28px 24px;
+  position: relative;
+}
+.toc-page::after { content: attr(data-pg); position: absolute; bottom: 14px; right: 16px; font-size: 10px; font-weight: 600; color: #cbd5e1; font-family: 'JetBrains Mono', monospace; }
+.toc-header { display: flex; align-items: center; gap: 9px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 2px solid #e3f2fd; }
+.toc-hico { width: 32px; height: 32px; background: linear-gradient(135deg, #1e40af, #3b82f6); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.toc-htitle { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 800; color: #0f2847; }
+.toc-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; transition: background 0.15s; margin-bottom: 4px; }
+.toc-item:hover { background: #eff6ff; }
+.toc-num { width: 24px; height: 24px; background: #1e40af; color: #fff; border-radius: 6px; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.toc-txt { flex: 1; }
+.toc-tit { font-size: 12px; font-weight: 700; color: #0f2847; }
+.toc-sub { font-size: 10px; color: #9ca3af; margin-top: 1px; }
+.toc-pg { font-size: 10px; color: #9ca3af; font-family: 'JetBrains Mono', monospace; }
+
+/* ── CONTENT PAGE ── */
+.content-page {
+  background: #fff; height: 100%; min-height: 540px;
+  padding: 32px 28px 28px;
+  display: flex; flex-direction: column; position: relative;
+}
+.content-page::after { content: attr(data-pg); position: absolute; bottom: 14px; font-size: 10px; font-weight: 600; color: #cbd5e1; font-family: 'JetBrains Mono', monospace; }
+.pg-l .content-page::after  { right: 16px; }
+.pg-r .content-page::after  { left: 16px; }
+
+/* Chapter tag */
+.ctag { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 99px; font-size: 9px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 10px; width: fit-content; }
+.c-blue   { background: #1e40af; color: #fff; }
+.c-gold   { background: #f59e0b; color: #78350f; }
+.c-green  { background: #059669; color: #fff; }
+.c-red    { background: #dc2626; color: #fff; }
+.c-purple { background: #7c3aed; color: #fff; }
+.c-dark   { background: #0f2847; color: #fff; }
+
+/* Title */
+.pg-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 800; color: #0f2847; line-height: 1.25; margin-bottom: 14px; }
+
+/* Body */
+.pg-body { font-size: 12px; color: #475569; line-height: 1.72; flex: 1; }
+.pg-body p { margin-bottom: 10px; }
+.pg-body strong { color: #1a1a2e; font-weight: 700; }
+.pg-body code { font-family: 'JetBrains Mono', monospace; background: #f1f5f9; padding: 1px 5px; border-radius: 3px; font-size: 10px; color: #0f2847; }
+
+/* HR */
+.pg-hr { height: 1px; background: #f0f2f5; margin: 12px 0; }
+
+/* Steps */
+.slist { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.sitem { display: flex; gap: 10px; align-items: flex-start; }
+.snum { width: 22px; height: 22px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; flex-shrink: 0; margin-top: 1px; }
+.sc { font-size: 12px; color: #475569; line-height: 1.55; }
+.sc strong { color: #0f2847; }
+
+/* Callout */
+.callout { border-radius: 8px; padding: 10px 12px; margin: 10px 0; display: flex; gap: 10px; font-size: 11px; line-height: 1.65; }
+.callout-ico { font-size: 15px; flex-shrink: 0; }
+.cl-info    { background: #eff6ff; border-left: 3px solid #1d4ed8; color: #1e40af; }
+.cl-warn    { background: #fffbeb; border-left: 3px solid #f59e0b; color: #92400e; }
+.cl-success { background: #f0fdf4; border-left: 3px solid #059669; color: #166534; }
+.cl-danger  { background: #fef2f2; border-left: 3px solid #dc2626; color: #991b1b; }
+.callout strong { font-weight: 700; }
+
+/* Pills */
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+.pl-blue   { background: #dbeafe; color: #1e40af; }
+.pl-green  { background: #d1fae5; color: #065f46; }
+.pl-gold   { background: #fef3c7; color: #92400e; }
+.pl-red    { background: #fee2e2; color: #991b1b; }
+.pl-purple { background: #ede9fe; color: #5b21b6; }
+
+/* Flow */
+.flow { display: flex; flex-direction: column; gap: 3px; margin: 10px 0; }
+.fi { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #475569; padding: 2px 0; }
+.fd { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.fa { color: #cbd5e1; padding-left: 3px; font-size: 13px; line-height: 1; }
+
+/* Check grid */
+.ck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+.ck-item { display: flex; align-items: flex-start; gap: 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 7px; padding: 7px 9px; font-size: 11px; color: #475569; }
+
+/* Stat row */
+.stat-row { display: flex; gap: 10px; margin: 12px 0; }
+.stat-card { flex: 1; border-radius: 10px; padding: 12px; text-align: center; color: #fff; }
+.stat-val { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 900; line-height: 1; }
+.stat-lbl { font-size: 9px; opacity: 0.8; margin-top: 3px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+.sv-blue  { background: linear-gradient(135deg, #1e40af, #3b82f6); }
+.sv-gold  { background: linear-gradient(135deg, #d97706, #fbbf24); color: #78350f; }
+.sv-green { background: linear-gradient(135deg, #059669, #10b981); }
+
+/* Mini table */
+.mtbl { width: 100%; border-collapse: collapse; font-size: 10.5px; margin: 10px 0; }
+.mtbl thead tr { background: #0f2847; color: #fff; }
+.mtbl th { padding: 6px 9px; text-align: left; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.mtbl td { padding: 6px 9px; border-bottom: 1px solid #f0f2f5; color: #374151; vertical-align: top; }
+.mtbl tr:last-child td { border-bottom: none; }
+.mtbl tr:nth-child(even) { background: #f8fafb; }
+.mbadge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 9px; font-weight: 700; }
+
+/* Mini form */
+.form-mock { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; overflow: hidden; margin: 10px 0; }
+.form-mock-hd { background: #1565c0; color: #fff; padding: 10px 14px; font-size: 11px; font-weight: 700; }
+.form-mock-hd span { font-size: 9px; color: rgba(255,255,255,0.7); display: block; margin-top: 2px; }
+.form-mock-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.form-steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+.fstep { text-align: center; padding: 5px 4px; border-radius: 5px; font-size: 9px; font-weight: 700; }
+.fstep.active { background: #1e40af; color: #fff; }
+.fstep.done   { background: #e3f2fd; color: #1e40af; }
+.fstep.todo   { background: #f3f4f6; color: #9ca3af; }
+.form-fields { display: flex; flex-direction: column; gap: 5px; }
+.ff label { font-size: 9px; font-weight: 600; color: #6b7280; display: block; margin-bottom: 2px; }
+.ff .val  { background: #e8f0fe; border: 1px solid #1565c0; border-radius: 4px; padding: 4px 8px; font-size: 10px; color: #1a1a2e; }
+
+/* ── NAVIGATION ── */
+.nav-controls {
+  position: relative; z-index: 10;
+  width: 100%; max-width: 960px;
+  padding: 16px 20px 28px;
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+}
+.nbtn { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: #fff; border-radius: 10px; padding: 10px 20px; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+.nbtn:hover:not(:disabled) { background: rgba(255,255,255,0.2); transform: translateY(-1px); }
+.nbtn:disabled { opacity: 0.28; cursor: not-allowed; }
+.nbtn.next { background: #f59e0b; border-color: #f59e0b; color: #78350f; }
+.nbtn.next:hover:not(:disabled) { background: #fbbf24; }
+.dots { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.2); cursor: pointer; transition: all 0.2s; flex-shrink: 0; }
+.dot.on { background: #f59e0b; transform: scale(1.4); }
+
+/* ANIMATIONS */
+@keyframes pgInRight { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes pgInLeft  { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: translateX(0); } }
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .pg-l { display: none !important; }
+  .pg-r { flex: 1 1 100% !important; }
+  .cover-page { padding: 28px 22px; }
+  .cv-title { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-brand">
+    <div class="tb-icon">🏛️</div>
+    <div class="tb-name">
+      <strong>BPBJ Kota Surakarta</strong>
+      <span>Bagian Pengadaan Barang &amp; Jasa</span>
+    </div>
+  </div>
+  <div class="tb-pill">📖 E-Book Interaktif</div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="pg-label">Progres</div>
+  <div class="pg-track"><div class="pg-fill" id="pgfill" style="width:9%"></div></div>
+  <div class="pg-count" id="pgcount">Halaman 1 / 11</div>
+</div>
+
+<div class="book-stage">
+<div class="book">
+
+<!-- ══ SLIDE 0: COVER (full width) ══ -->
+<div class="slide full active" id="s0">
+  <div class="pg-r">
+    <div class="cover-page">
+      <div>
+        <div class="cv-badge">✨ Panduan Resmi 2025</div>
+        <div class="cv-title">Tutorial<br><em>E-Purchasing</em><br>BPBJ Surakarta</div>
+        <div class="cv-sub">Panduan lengkap pengajuan e-purchasing untuk OPD dan Pejabat Pengadaan — dari persiapan dokumen hingga pemantauan status di sistem terbaru.</div>
+        <div class="cv-chips">
+          <div class="cv-chip">🗺️ Alur Pengajuan</div>
+          <div class="cv-chip">📊 Dashboard Baru</div>
+          <div class="cv-chip">🏢 Tutorial OPD</div>
+          <div class="cv-chip">👤 Tutorial PP</div>
+          <div class="cv-chip">📅 Kalender</div>
+          <div class="cv-chip">📋 Status &amp; Catatan</div>
+        </div>
+      </div>
+      <div class="cv-footer">
+        <div class="cv-footer-text">
+          <strong>BPBJ Kota Surakarta</strong>
+          Sistem E-Purchasing v2.0 · 2025
+        </div>
+        <button class="cv-btn" onclick="goSlide(1)">Mulai Baca &nbsp;→</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 1: TOC + Intro ══ -->
+<div class="slide" id="s1">
+  <div class="pg-l">
+    <div class="toc-page" data-pg="i">
+      <div class="toc-header">
+        <div class="toc-hico">📑</div>
+        <div class="toc-htitle">Daftar Isi</div>
+      </div>
+      <div class="toc-item" onclick="goSlide(2)"><div class="toc-num">1</div><div class="toc-txt"><div class="toc-tit">Alur Pengajuan</div><div class="toc-sub">Gambaran besar proses e-purchasing</div></div><div class="toc-pg">2–3</div></div>
+      <div class="toc-item" onclick="goSlide(3)"><div class="toc-num">2</div><div class="toc-txt"><div class="toc-tit">Dashboard &amp; Fitur</div><div class="toc-sub">Pengenalan dashboard sistem baru</div></div><div class="toc-pg">4–5</div></div>
+      <div class="toc-item" onclick="goSlide(4)"><div class="toc-num">3</div><div class="toc-txt"><div class="toc-tit">Tutorial OPD</div><div class="toc-sub">Login, pengajuan baru, pantau status, revisi</div></div><div class="toc-pg">6–7</div></div>
+      <div class="toc-item" onclick="goSlide(5)"><div class="toc-num">4</div><div class="toc-txt"><div class="toc-tit">Tutorial Pejabat Pengadaan</div><div class="toc-sub">Review dokumen, update status, e-katalog</div></div><div class="toc-pg">8–9</div></div>
+      <div class="toc-item" onclick="goSlide(6)"><div class="toc-num">5</div><div class="toc-txt"><div class="toc-tit">Kalender Pengadaan</div><div class="toc-sub">Kalender bulanan &amp; jadwal Gantt</div></div><div class="toc-pg">10–11</div></div>
+      <div class="toc-item" onclick="goSlide(7)"><div class="toc-num">6</div><div class="toc-txt"><div class="toc-tit">Beban Kerja PP</div><div class="toc-sub">Heatmap &amp; jadwal beban kerja</div></div><div class="toc-pg">12–13</div></div>
+      <div class="toc-item" onclick="goSlide(8)"><div class="toc-num">7</div><div class="toc-txt"><div class="toc-tit">Status &amp; Riwayat Catatan</div><div class="toc-sub">Template catatan &amp; alur status</div></div><div class="toc-pg">14–15</div></div>
+      <div class="toc-item" onclick="goSlide(9)"><div class="toc-num">8</div><div class="toc-txt"><div class="toc-tit">FAQ &amp; Tips Penting</div><div class="toc-sub">Pertanyaan umum &amp; hal perlu diingat</div></div><div class="toc-pg">16–17</div></div>
+    </div>
+  </div>
+  <div class="pg-r">
+    <div class="content-page" data-pg="ii">
+      <div class="ctag c-blue">📘 Pendahuluan</div>
+      <div class="pg-title">Selamat Datang di E-Book Tutorial E-Purchasing</div>
+      <div class="pg-body">
+        <p>E-Book ini adalah panduan resmi untuk <strong>OPD</strong> dan <strong>Pejabat Pengadaan (PP)</strong> Kota Surakarta dalam menggunakan sistem E-Purchasing yang telah diperbarui.</p>
+        <div class="callout cl-info"><div class="callout-ico">📢</div><div><strong>Sistem Baru v2.0:</strong> Dashboard didesain ulang. Fitur checklist review dokumen per-item (✅/❌) sudah <strong>dihapus</strong> — PP kini langsung update status keseluruhan pengajuan.</div></div>
+        <div class="stat-row">
+          <div class="stat-card sv-blue"><div class="stat-val">3</div><div class="stat-lbl">Langkah Pengajuan</div></div>
+          <div class="stat-card sv-gold"><div class="stat-val">3</div><div class="stat-lbl">Dokumen Wajib</div></div>
+          <div class="stat-card sv-green"><div class="stat-val">7</div><div class="stat-lbl">Alur Status</div></div>
+        </div>
+        <div class="callout cl-success"><div class="callout-ico">✅</div><div>Panduan ini berlaku untuk semua OPD yang menggunakan metode <strong>E-Purchasing Katalog LKPP</strong>, Pengadaan Langsung, maupun Tender/Seleksi.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 2: Alur Pengajuan ══ -->
+<div class="slide" id="s2">
+  <div class="pg-l">
+    <div class="content-page" data-pg="2">
+      <div class="ctag c-blue">Bab 1</div>
+      <div class="pg-title">Alur Pengajuan E-Purchasing</div>
+      <div class="pg-body">
+        <p>Proses e-purchasing melibatkan dua pihak utama: <strong>OPD pengaju</strong> dan <strong>Pejabat Pengadaan (PP)</strong> di BPBJ.</p>
+        <div class="slist">
+          <div class="sitem"><div class="snum" style="background:#1e40af">1</div><div class="sc"><strong>OPD siapkan dokumen</strong> — KAK/Spektek sudah ttd Kepala Dinas, Kertas Kerja, Referensi Harga dari penyedia terdaftar e-Katalog</div></div>
+          <div class="sitem"><div class="snum" style="background:#0891b2">2</div><div class="sc"><strong>OPD login &amp; isi form</strong> — 3 langkah: ① Data Instansi → ② Detail Paket → ③ Dokumen</div></div>
+          <div class="sitem"><div class="snum" style="background:#7c3aed">3</div><div class="sc"><strong>PP terima notifikasi</strong> — pengajuan masuk ke dashboard PP yang bertugas</div></div>
+          <div class="sitem"><div class="snum" style="background:#d97706">4</div><div class="sc"><strong>PP review &amp; update status</strong> — wajib isi catatan (kecuali Diterima)</div></div>
+          <div class="sitem"><div class="snum" style="background:#059669">5</div><div class="sc"><strong>Dokumen Diterima</strong> → PP proses di <code>ekatalog.lkpp.go.id</code></div></div>
+          <div class="sitem"><div class="snum" style="background:#0f2847">6</div><div class="sc"><strong>Selesai Pengadaan</strong> → OPD koordinasikan penerimaan &amp; BAST</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pg-r">
+    <div class="content-page" data-pg="3">
+      <div class="ctag c-gold">Alur Status</div>
+      <div class="pg-title">Perjalanan Status Pengajuan</div>
+      <div class="pg-body">
+        <div class="flow">
+          <div class="fi"><div class="fd" style="background:#6b7280"></div><strong>Sedang Direviu</strong> — PP sedang memeriksa (1–3 hari kerja)</div>
+          <div class="fi"><div class="fa">↓</div></div>
+          <div class="fi"><div class="fd" style="background:#f59e0b"></div><strong>Perlu Perbaikan</strong> — ada kekurangan → OPD upload revisi</div>
+          <div class="fi"><div class="fa">↓</div></div>
+          <div class="fi"><div class="fd" style="background:#10b981"></div><strong>Revisi Dikirim</strong> — OPD sudah upload → PP review ulang</div>
+          <div class="fi"><div class="fa">↓</div></div>
+          <div class="fi"><div class="fd" style="background:#059669"></div><strong>Diterima</strong> — dokumen valid → PP lanjut e-Katalog</div>
+          <div class="fi"><div class="fa">↓</div></div>
+          <div class="fi"><div class="fd" style="background:#1d4ed8"></div><strong>Proses e-Purchasing</strong> — PP proses di ekatalog.lkpp.go.id</div>
+          <div class="fi"><div class="fa">↓</div></div>
+          <div class="fi"><div class="fd" style="background:#4527a0"></div><strong>Selesai Pengadaan</strong> — proses tuntas ✅</div>
+        </div>
+        <div class="pg-hr"></div>
+        <div class="callout cl-danger"><div class="callout-ico">🚫</div><div><strong>Ditolak</strong> — pengajuan tidak bisa dilanjutkan. OPD perlu buat <em>pengajuan baru</em> setelah koordinasi dengan PP.</div></div>
+        <div class="callout cl-info"><div class="callout-ico">💡</div><div>Catatan wajib diisi untuk semua status <strong>kecuali "Diterima"</strong>. Tulis catatan yang spesifik dan jelas.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 3: Dashboard ══ -->
+<div class="slide" id="s3">
+  <div class="pg-l">
+    <div class="content-page" data-pg="4">
+      <div class="ctag c-purple">Bab 2</div>
+      <div class="pg-title">Dashboard Sistem Baru v2.0</div>
+      <div class="pg-body">
+        <!-- Mini dashboard mockup -->
+        <div style="background:#0f2847;border-radius:8px;padding:8px;margin-bottom:10px">
+          <div style="background:#1e3a8a;border-radius:5px;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+            <div style="color:#fff;font-size:9px;font-weight:800">🏛️ E-Purchasing BPBJ Surakarta</div>
+            <div style="color:rgba(255,255,255,0.6);font-size:8px">DINAS ABC ▼</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:5px">
+            <div style="background:#fff;border-radius:4px;padding:5px;text-align:center"><div style="font-size:11px;font-weight:900;color:#1e40af">24</div><div style="font-size:7px;color:#94a3b8;font-weight:600">Total</div></div>
+            <div style="background:#fff;border-radius:4px;padding:5px;text-align:center"><div style="font-size:11px;font-weight:900;color:#059669">10</div><div style="font-size:7px;color:#94a3b8;font-weight:600">Selesai</div></div>
+            <div style="background:#fff;border-radius:4px;padding:5px;text-align:center"><div style="font-size:11px;font-weight:900;color:#3b82f6">8</div><div style="font-size:7px;color:#94a3b8;font-weight:600">Proses</div></div>
+            <div style="background:#fff;border-radius:4px;padding:5px;text-align:center"><div style="font-size:11px;font-weight:900;color:#f59e0b">4</div><div style="font-size:7px;color:#94a3b8;font-weight:600">Perbaikan</div></div>
+          </div>
+          <div style="background:#f8fafc;border-radius:4px;overflow:hidden">
+            <div style="display:grid;grid-template-columns:0.8fr 2fr 1fr;background:#e2e8f0"><div style="padding:3px 6px;font-size:7px;font-weight:700;color:#475569">TGL</div><div style="padding:3px 6px;font-size:7px;font-weight:700;color:#475569">NAMA PAKET</div><div style="padding:3px 6px;font-size:7px;font-weight:700;color:#475569">STATUS</div></div>
+            <div style="display:grid;grid-template-columns:0.8fr 2fr 1fr;border-top:1px solid #e2e8f0"><div style="padding:3px 6px;font-size:7px;color:#475569">15 Mar</div><div style="padding:3px 6px;font-size:7px;color:#475569">Pengadaan ATK</div><div style="padding:3px 6px"><span style="background:#d1fae5;color:#065f46;font-size:7px;font-weight:700;padding:1px 5px;border-radius:10px">Selesai</span></div></div>
+            <div style="display:grid;grid-template-columns:0.8fr 2fr 1fr;border-top:1px solid #e2e8f0;background:#f1f5f9"><div style="padding:3px 6px;font-size:7px;color:#475569">18 Mar</div><div style="padding:3px 6px;font-size:7px;color:#475569">Langganan SW</div><div style="padding:3px 6px"><span style="background:#dbeafe;color:#1e40af;font-size:7px;font-weight:700;padding:1px 5px;border-radius:10px">Proses</span></div></div>
+          </div>
+        </div>
+        <div class="callout cl-info"><div class="callout-ico">🆕</div><div><strong>Baru di v2.0:</strong> Fitur checklist ✅/❌ per dokumen dihapus. PP langsung update status + tulis catatan keseluruhan.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="pg-r">
+    <div class="content-page" data-pg="5">
+      <div class="ctag c-purple">Fitur Dashboard</div>
+      <div class="pg-title">Yang Bisa Dilakukan</div>
+      <div class="pg-body">
+        <table class="mtbl">
+          <thead><tr><th>Fitur</th><th>Siapa</th></tr></thead>
+          <tbody>
+            <tr><td><strong>➕ Pengajuan Baru</strong> — form popup 3 langkah</td><td>OPD &amp; PP</td></tr>
+            <tr><td><strong>👁️ Detail</strong> — riwayat catatan lengkap + dokumen</td><td>Semua</td></tr>
+            <tr><td><strong>✏️ Update Progres</strong> — ganti status + isi catatan</td><td>PP saja</td></tr>
+            <tr><td><strong>📤 Upload Revisi</strong> — saat status Perlu Perbaikan</td><td>OPD saja</td></tr>
+            <tr><td><strong>Sort &amp; Filter</strong> — klik header kolom, gunakan filter</td><td>Semua</td></tr>
+            <tr><td><strong>⚙️ Settings</strong> — ganti password, info akun, logout</td><td>Semua</td></tr>
+          </tbody>
+        </table>
+        <div class="pg-hr"></div>
+        <p style="font-size:11px;font-weight:700;color:#0f2847;margin-bottom:7px">🧭 Navigasi Sidebar</p>
+        <div class="slist">
+          <div class="sitem"><div class="snum" style="background:#0f2847;font-size:9px">🏠</div><div class="sc"><strong>Dashboard</strong> — ringkasan stat cards, top OPD, tabel terbaru</div></div>
+          <div class="sitem"><div class="snum" style="background:#0f2847;font-size:9px">📋</div><div class="sc"><strong>Pengajuan Saya</strong> — daftar pengajuan khusus akun OPD</div></div>
+          <div class="sitem"><div class="snum" style="background:#0f2847;font-size:9px">📅</div><div class="sc"><strong>Kalender Kerja</strong> — Kalender Bulanan + Jadwal Pengadaan</div></div>
+          <div class="sitem"><div class="snum" style="background:#0f2847;font-size:9px">🌡️</div><div class="sc"><strong>Beban Kerja PP</strong> — heatmap tabel + calendar heatmap</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 4: Tutorial OPD ══ -->
+<div class="slide" id="s4">
+  <div class="pg-l">
+    <div class="content-page" data-pg="6">
+      <div class="ctag c-green">Bab 3 — OPD</div>
+      <div class="pg-title">A1–A2. Login &amp; Pengajuan Baru</div>
+      <div class="pg-body">
+        <div class="callout cl-info"><div class="callout-ico">🔑</div><div><strong>Akun OPD:</strong> Hubungi Admin BPBJ atau Pejabat Pengadaan instansi Anda untuk mendapatkan username &amp; password.</div></div>
+        <div class="slist">
+          <div class="sitem"><div class="snum" style="background:#1565c0">1</div><div class="sc">Klik <strong>"+ Pengajuan Baru"</strong> di dashboard atau sidebar</div></div>
+          <div class="sitem"><div class="snum" style="background:#00897b">2</div><div class="sc"><strong>① Data Instansi:</strong> pilih nama OPD, isi No. WA pengaju (aktif), pilih jenis pengadaan</div></div>
+          <div class="sitem"><div class="snum" style="background:#f57c00">3</div><div class="sc"><strong>② Detail Paket:</strong> nama paket sesuai SIRUP, No. RUP valid, jumlah anggaran, tanggal mulai–akhir</div></div>
+          <div class="sitem"><div class="snum" style="background:#c62828">4</div><div class="sc"><strong>③ Dokumen:</strong> upload KAK (wajib ttd Kepala Dinas), Kertas Kerja, Referensi Harga — maks 10 MB/file</div></div>
+          <div class="sitem"><div class="snum" style="background:#2e7d32">5</div><div class="sc">Klik <strong>"Kirim Pengajuan"</strong> — data otomatis tersimpan ke sistem BPBJ &amp; notifikasi ke PP</div></div>
+        </div>
+        <div class="form-mock">
+          <div class="form-mock-hd">FORM PENGAJUAN E-PURCHASING <span>BPBJ Kota Surakarta</span></div>
+          <div class="form-mock-body">
+            <div class="form-steps">
+              <div class="fstep done">① Data Instansi</div>
+              <div class="fstep active">② Detail Paket</div>
+              <div class="fstep todo">③ Dokumen</div>
+            </div>
+            <div class="form-fields">
+              <div class="ff"><label>Nama Paket *</label><div class="val">Pengadaan ATK Dinas XYZ 2025</div></div>
+              <div class="ff"><label>Nomor RUP *</label><div class="val">12345678</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pg-r">
+    <div class="content-page" data-pg="7">
+      <div class="ctag c-green">Tutorial OPD</div>
+      <div class="pg-title">A3–A4. Pantau Status &amp; Revisi</div>
+      <div class="pg-body">
+        <table class="mtbl">
+          <thead><tr><th>Status</th><th>Yang OPD Lakukan</th></tr></thead>
+          <tbody>
+            <tr><td><span class="mbadge" style="background:#f5f5f5;color:#616161">● Sedang Direviu</span></td><td>Tunggu 1–3 hari kerja</td></tr>
+            <tr><td><span class="mbadge" style="background:#fff3e0;color:#e65100">● Perlu Perbaikan</span></td><td>Baca catatan PP → klik Upload Revisi</td></tr>
+            <tr><td><span class="mbadge" style="background:#f0fdf4;color:#166534">● Revisi Dikirim</span></td><td>Tunggu PP review ulang</td></tr>
+            <tr><td><span class="mbadge" style="background:#ffebee;color:#c62828">● Ditolak</span></td><td>Buat Pengajuan Baru setelah koordinasi PP</td></tr>
+            <tr><td><span class="mbadge" style="background:#e8f5e9;color:#2e7d32">● Diterima</span></td><td>Tunggu PP proses di e-Katalog</td></tr>
+            <tr><td><span class="mbadge" style="background:#e3f2fd;color:#1565c0">● Proses e-Purchasing</span></td><td>Pantau, siapkan penerimaan barang/jasa</td></tr>
+            <tr><td><span class="mbadge" style="background:#ede7f6;color:#4527a0">● Selesai</span></td><td>Koordinasi penerimaan &amp; BAST</td></tr>
+          </tbody>
+        </table>
+        <div class="callout cl-warn"><div class="callout-ico">📤</div><div><strong>Upload Revisi:</strong> Buka detail pengajuan → klik tombol kuning <em>"📤 Upload Revisi Dokumen"</em> → upload file yang sudah diperbaiki → isi catatan revisi → kirim. Dokumen lama <strong>tidak ditimpa</strong> — tersimpan sebagai Revisi 1, Revisi 2, dst.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 5: Tutorial PP ══ -->
+<div class="slide" id="s5">
+  <div class="pg-l">
+    <div class="content-page" data-pg="8">
+      <div class="ctag c-dark">Bab 4 — Pejabat</div>
+      <div class="pg-title">B1–B2. Review &amp; Update Status</div>
+      <div class="pg-body">
+        <div class="callout cl-info"><div class="callout-ico">🔑</div><div>Satu akun PP mengelola semua instansi yang ditugaskan. Tombol ✏️ Update Progres hanya muncul untuk pengajuan tanggung jawab Anda.</div></div>
+        <div class="slist">
+          <div class="sitem"><div class="snum" style="background:#0f2847">1</div><div class="sc">Klik <strong>👁️ Detail</strong> pada baris pengajuan — lihat semua info, dokumen, riwayat catatan</div></div>
+          <div class="sitem"><div class="snum" style="background:#1565c0">2</div><div class="sc">Periksa <strong>KAK, Kertas Kerja, Referensi Harga</strong> — pastikan sesuai ketentuan &amp; DPA</div></div>
+          <div class="sitem"><div class="snum" style="background:#00897b">3</div><div class="sc">Verifikasi No. RUP di <code>sirup.lkpp.go.id</code> — nama, nilai, status harus valid</div></div>
+          <div class="sitem"><div class="snum" style="background:#f57c00">4</div><div class="sc">Klik <strong>✏️ Update Progres</strong> — sistem hanya tampilkan pilihan status yang valid</div></div>
+          <div class="sitem"><div class="snum" style="background:#c62828">5</div><div class="sc">Tulis <strong>Catatan yang spesifik</strong> — wajib kecuali status Diterima. Tidak bisa diedit setelah disimpan.</div></div>
+        </div>
+        <div class="callout cl-warn"><div class="callout-ico">⚠️</div><div>Catatan otomatis tersimpan ke Riwayat Catatan dengan <strong>nomor urut + tanggal otomatis</strong>.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="pg-r">
+    <div class="content-page" data-pg="9">
+      <div class="ctag c-dark">Tutorial Pejabat</div>
+      <div class="pg-title">Alur Status &amp; Proses e-Katalog</div>
+      <div class="pg-body">
+        <p style="font-size:11px;font-weight:700;color:#0f2847;margin-bottom:6px">Aturan Update Status:</p>
+        <div class="flow">
+          <div class="fi"><div class="fd" style="background:#6b7280"></div><strong>Sedang Direviu</strong> → Perlu Perbaikan / Diterima / Ditolak</div>
+          <div class="fi"><div class="fd" style="background:#f59e0b"></div><strong>Perlu Perbaikan</strong> → tunggu OPD upload revisi (otomatis: Revisi Dikirim)</div>
+          <div class="fi"><div class="fd" style="background:#10b981"></div><strong>Revisi Dikirim</strong> → Perlu Perbaikan (lagi) / Diterima / Ditolak</div>
+          <div class="fi"><div class="fd" style="background:#059669"></div><strong>Diterima</strong> → hanya bisa: Proses e-Purchasing</div>
+          <div class="fi"><div class="fd" style="background:#1d4ed8"></div><strong>Proses e-Purchasing</strong> → Selesai Pengadaan</div>
+          <div class="fi"><div class="fd" style="background:#dc2626"></div><strong>Ditolak / Selesai</strong> → tidak bisa update lagi</div>
+        </div>
+        <div class="pg-hr"></div>
+        <p style="font-size:11px;font-weight:700;color:#0f2847;margin-bottom:6px">Proses di e-Katalog LKPP:</p>
+        <div class="slist">
+          <div class="sitem"><div class="snum" style="background:#1565c0">1</div><div class="sc">Update ke <strong>"Proses e-Purchasing"</strong> di dashboard sistem</div></div>
+          <div class="sitem"><div class="snum" style="background:#0f2847">2</div><div class="sc">Login ke <code>ekatalog.lkpp.go.id</code> sebagai Pejabat Pengadaan</div></div>
+          <div class="sitem"><div class="snum" style="background:#00897b">3</div><div class="sc">Pilih penyedia → negosiasi → buat Surat Pesanan (SP)</div></div>
+          <div class="sitem"><div class="snum" style="background:#4527a0">4</div><div class="sc">Setelah SP diterima penyedia → update ke <strong>"Selesai Pengadaan"</strong></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 6: Kalender ══ -->
+<div class="slide" id="s6">
+  <div class="pg-l">
+    <div class="content-page" data-pg="10">
+      <div class="ctag c-blue">Bab 5</div>
+      <div class="pg-title">Kalender Pengadaan</div>
+      <div class="pg-body">
+        <p>Menu <strong>Kalender Kerja</strong> punya dua tab: <em>Kalender Bulanan</em> (publik) dan <em>Jadwal Pengadaan</em> (PP/Admin saja).</p>
+        <!-- Mini calendar mockup -->
+        <div style="background:#0f2847;border-radius:7px;overflow:hidden;margin:10px 0">
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);background:#0f2847">
+            <div style="padding:4px;text-align:center;font-size:7px;font-weight:700;color:rgba(255,255,255,.7)">Sen</div><div style="padding:4px;text-align:center;font-size:7px;font-weight:700;color:rgba(255,255,255,.7)">Sel</div><div style="padding:4px;text-align:center;font-size:7px;font-weight:700;color:rgba(255,255,255,.7)">Rab</div><div style="padding:4px;text-align:center;font-size:7px;font-weight:700;color:rgba(255,255,255,.7)">Kam</div><div style="padding:4px;text-align:center;font-size:7px;font-weight:700;color:rgba(255,255,255,.7)">Jum</div><div style="padding:4px;text-align:center;font-size:7px;font-weight:700;color:rgba(255,255,255,.7)">Sab</div><div style="padding:4px;text-align:center;font-size:7px;font-weight:700;color:rgba(255,255,255,.7)">Min</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);background:#fff">
+            <div style="border:1px solid #f0f2f5;min-height:44px;padding:3px 4px"><div style="font-size:7px;font-weight:700;color:#9ca3af">1</div></div>
+            <div style="border:1px solid #f0f2f5;min-height:44px;padding:3px 4px"><div style="font-size:7px;font-weight:700;color:#1a1a2e">2</div><div style="background:#ede9fe;color:#4527a0;font-size:6.5px;font-weight:700;padding:1px 3px;border-radius:2px;margin-top:2px;overflow:hidden">Pengad. ATK</div></div>
+            <div style="border:1px solid #f0f2f5;min-height:44px;padding:3px 4px;background:#fffbeb"><div style="display:flex;align-items:center;justify-content:center;width:16px;height:16px;background:#f59e0b;border-radius:50%;font-size:7px;font-weight:700;color:#fff">3</div></div>
+            <div style="border:1px solid #f0f2f5;min-height:44px;padding:3px 4px"><div style="font-size:7px;font-weight:700;color:#1a1a2e">4</div><div style="background:#d1fae5;color:#065f46;font-size:6.5px;font-weight:700;padding:1px 3px;border-radius:2px;margin-top:2px">Mebel BPPKAD</div></div>
+            <div style="border:1px solid #f0f2f5;min-height:44px;padding:3px 4px"><div style="font-size:7px;font-weight:700;color:#1a1a2e">5</div></div>
+            <div style="border:1px solid #f0f2f5;min-height:44px;padding:3px 4px;background:#fafafa"><div style="font-size:7px;font-weight:700;color:#9ca3af">6</div></div>
+            <div style="border:1px solid #f0f2f5;min-height:44px;padding:3px 4px;background:#fafafa"><div style="font-size:7px;font-weight:700;color:#9ca3af">7</div></div>
+          </div>
+        </div>
+        <div class="pills">
+          <span class="pill pl-purple">🛒 E-Purchasing</span>
+          <span class="pill pl-gold">📋 Pengadaan Langsung</span>
+          <span class="pill pl-red">📊 Tender/Seleksi</span>
+        </div>
+        <div class="callout cl-info"><div class="callout-ico">📆</div><div>PP dapat klik <strong>"📆 Google Calendar"</strong> untuk inject jadwal ke Google Calendar dan kirim undangan ke email pejabat terkait.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="pg-r">
+    <div class="content-page" data-pg="11">
+      <div class="ctag c-blue">Cara Membaca Kalender</div>
+      <div class="pg-title">Fitur Interaksi Kalender</div>
+      <div class="pg-body">
+        <table class="mtbl">
+          <thead><tr><th>Aksi</th><th>Hasil</th></tr></thead>
+          <tbody>
+            <tr><td>Klik bar <strong>E-Purchasing</strong></td><td>Buka detail pengajuan lengkap (akun PP)</td></tr>
+            <tr><td>Klik bar <strong>PL / Tender</strong></td><td>Tabel tahap jadwal dari SPSE (nama tahap, tanggal mulai–selesai)</td></tr>
+            <tr><td>Klik <strong>"+N lainnya"</strong></td><td>Popup daftar semua paket di hari itu → klik salah satu untuk detail</td></tr>
+          </tbody>
+        </table>
+        <div class="pg-hr"></div>
+        <p style="font-size:11px;font-weight:700;color:#0f2847;margin-bottom:6px">Cara Membaca Bar Kalender:</p>
+        <div class="ck-grid">
+          <div class="ck-item"><span>🎨</span><div>Warna bar = metode/status pengadaan (lihat legend)</div></div>
+          <div class="ck-item"><span>🟡</span><div>Lingkaran kuning pada tanggal = hari ini</div></div>
+          <div class="ck-item"><span>↔️</span><div>Bar menyambung otomatis antar hari — nama paket terbaca penuh</div></div>
+          <div class="ck-item"><span>➕</span><div>Tombol "Tambah Jadwal" — input dari SPSE (PP/Admin saja)</div></div>
+        </div>
+        <div class="callout cl-warn"><div class="callout-ico">💡</div><div>Gunakan <strong>filter OPD, Metode, Pejabat</strong> di toolbar atas kalender untuk mempersempit tampilan jadwal.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 7: Beban Kerja ══ -->
+<div class="slide" id="s7">
+  <div class="pg-l">
+    <div class="content-page" data-pg="12">
+      <div class="ctag c-red">Bab 6</div>
+      <div class="pg-title">🌡️ Beban Kerja Pejabat Pengadaan</div>
+      <div class="pg-body">
+        <p>Fitur ini menggabungkan data <strong>Form E-Purchasing</strong> + <strong>KalenderKerja</strong> (PL &amp; Tender) untuk menampilkan beban kerja setiap PP secara visual.</p>
+        <p style="font-size:11px;font-weight:700;color:#0f2847;margin-bottom:5px">D1. Heatmap Beban Kerja (Tabel):</p>
+        <div class="ck-grid">
+          <div class="ck-item"><span>📊</span><div>Kolom: Paket Aktif, Total Paket, Beban Relatif</div></div>
+          <div class="ck-item"><span>🟢</span><div>Bar hijau = beban ringan (sedikit paket)</div></div>
+          <div class="ck-item"><span>🟡</span><div>Bar kuning = beban sedang / normal</div></div>
+          <div class="ck-item"><span>🔴</span><div>Bar merah = beban padat (PP paling sibuk)</div></div>
+        </div>
+        <div class="pg-hr"></div>
+        <p style="font-size:11px;font-weight:700;color:#0f2847;margin-bottom:5px">D2. Calendar Heatmap (GitHub-style):</p>
+        <div style="display:grid;grid-template-columns:repeat(14,1fr);gap:2px;margin:6px 0">
+          <div style="height:11px;background:#ebedf0;border-radius:2px"></div><div style="height:11px;background:#9be9a8;border-radius:2px"></div><div style="height:11px;background:#40c463;border-radius:2px"></div><div style="height:11px;background:#f59e0b;border-radius:2px"></div><div style="height:11px;background:#ef4444;border-radius:2px"></div><div style="height:11px;background:#9be9a8;border-radius:2px"></div><div style="height:11px;background:#ebedf0;border-radius:2px"></div><div style="height:11px;background:#40c463;border-radius:2px"></div><div style="height:11px;background:#ef4444;border-radius:2px"></div><div style="height:11px;background:#9be9a8;border-radius:2px"></div><div style="height:11px;background:#ebedf0;border-radius:2px"></div><div style="height:11px;background:#40c463;border-radius:2px"></div><div style="height:11px;background:#9be9a8;border-radius:2px"></div><div style="height:11px;background:#f59e0b;border-radius:2px"></div>
+        </div>
+        <p style="font-size:10px;color:#6b7280">Setiap kotak = 1 hari. Warna makin gelap = makin banyak paket aktif. Gunakan dropdown Pejabat untuk filter per PP.</p>
+      </div>
+    </div>
+  </div>
+  <div class="pg-r">
+    <div class="content-page" data-pg="13">
+      <div class="ctag c-red">Beban Kerja PP</div>
+      <div class="pg-title">D3. Jadwal Pengadaan Gantt</div>
+      <div class="pg-body">
+        <p>Gantt Chart menampilkan jadwal pengadaan per pejabat dalam tampilan timeline. Hanya tersedia untuk akun PP/Admin yang sudah login.</p>
+        <!-- Mini Gantt mockup -->
+        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:7px;overflow:hidden;margin:10px 0">
+          <div style="background:#0f2847;display:grid;grid-template-columns:110px 1fr;border-bottom:1px solid rgba(255,255,255,.1)">
+            <div style="padding:5px 10px;font-size:8px;font-weight:700;color:#8eb4d4">PAKET</div>
+            <div style="display:flex">
+              <div style="flex:1;padding:5px;font-size:7px;font-weight:700;color:#8eb4d4;text-align:center;border-left:1px solid rgba(255,255,255,.08)">1</div><div style="flex:1;padding:5px;font-size:7px;font-weight:700;color:#8eb4d4;text-align:center;border-left:1px solid rgba(255,255,255,.08)">7</div><div style="flex:1;padding:5px;font-size:7px;font-weight:700;color:#42a5f5;text-align:center;border-left:1px solid rgba(255,255,255,.08);background:rgba(66,165,245,.15)">14</div><div style="flex:1;padding:5px;font-size:7px;font-weight:700;color:#8eb4d4;text-align:center;border-left:1px solid rgba(255,255,255,.08)">21</div><div style="flex:1;padding:5px;font-size:7px;font-weight:700;color:#8eb4d4;text-align:center;border-left:1px solid rgba(255,255,255,.08)">28</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:110px 1fr;background:#ebf3fc;border-bottom:1px solid #f0f2f5;min-height:22px"><div style="padding:3px 10px;font-size:8px;font-weight:700;color:#1565c0;display:flex;align-items:center">Nanang H.</div><div></div></div>
+          <div style="display:grid;grid-template-columns:110px 1fr;border-bottom:1px solid #f0f2f5;min-height:30px;align-items:center">
+            <div style="padding:3px 10px;font-size:7.5px;color:#374151">Pengadaan ATK</div>
+            <div style="padding:4px 6px"><div style="height:14px;background:#7c3aed;border-radius:3px;width:40%;font-size:6px;font-weight:700;color:#fff;display:flex;align-items:center;padding:0 5px">ATK Kantor</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:110px 1fr;min-height:30px;align-items:center">
+            <div style="padding:3px 10px;font-size:7.5px;color:#374151">Langganan SW</div>
+            <div style="padding:4px 6px"><div style="height:14px;background:#0891b2;border-radius:3px;width:50%;margin-left:20%;font-size:6px;font-weight:700;color:#fff;display:flex;align-items:center;padding:0 5px">Langganan SW</div></div>
+          </div>
+        </div>
+        <div class="callout cl-info"><div class="callout-ico">💡</div><div>Gunakan filter <strong>Metode</strong> dan <strong>Dinas/PP</strong> untuk mempersempit tampilan. Klik bar untuk detail paket.</div></div>
+        <div class="callout cl-info"><div class="callout-ico">📅</div><div>Klik kotak tanggal di Calendar Heatmap untuk melihat daftar paket aktif pada hari tersebut — lengkap dengan badge metode.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 8: Status & Catatan ══ -->
+<div class="slide" id="s8">
+  <div class="pg-l">
+    <div class="content-page" data-pg="14">
+      <div class="ctag c-gold">Bab 7</div>
+      <div class="pg-title">Status &amp; Riwayat Catatan</div>
+      <div class="pg-body">
+        <p>Setiap update status PP tersimpan otomatis ke <strong>Riwayat Catatan</strong> — tidak bisa diedit, ditambahkan terus secara berurutan.</p>
+        <p style="font-size:11px;font-weight:700;color:#0f2847;margin-bottom:6px">Contoh Riwayat Catatan:</p>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;padding:10px;font-size:10.5px;color:#374151;line-height:1.85;font-style:italic">
+          <div style="padding:3px 0;border-bottom:1px solid #f0f0f0">1. [12-03-2026 09:15 | Sedang Direviu] Pengajuan diterima, dokumen sedang diperiksa.</div>
+          <div style="padding:3px 0;border-bottom:1px solid #f0f0f0">2. [13-03-2026 14:30 | Perlu Perbaikan] KAK belum ttd Kepala Dinas. Spektek tidak sesuai DPA pada item RAM (DPA: 16GB, KAK: 8GB).</div>
+          <div style="padding:3px 0;border-bottom:1px solid #f0f0f0">3. [14-03-2026 10:00 | Diterima] Dok sudah diperbaiki, semua sesuai DPA.</div>
+          <div style="padding:3px 0">4. [15-03-2026 08:45 | Proses e-Purchasing] Proses pembelian dimulai di e-Katalog LKPP.</div>
+        </div>
+        <div class="callout cl-info"><div class="callout-ico">📋</div><div>Catatan <strong>wajib diisi</strong> untuk semua status kecuali "Diterima". Nomor urut dan tanggal ditambahkan otomatis oleh sistem.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="pg-r">
+    <div class="content-page" data-pg="15">
+      <div class="ctag c-gold">Template Catatan PP</div>
+      <div class="pg-title">Template per Status</div>
+      <div class="pg-body">
+        <table class="mtbl">
+          <thead><tr><th>Status</th><th>Template Catatan</th></tr></thead>
+          <tbody>
+            <tr><td><span class="mbadge" style="background:#f5f5f5;color:#616161">Sedang Direviu</span></td><td>Pengajuan diterima, dokumen sedang review.</td></tr>
+            <tr><td><span class="mbadge" style="background:#fff3e0;color:#e65100">Perlu Perbaikan</span></td><td>KAK belum ttd Kepala Dinas. Spektek tidak sesuai DPA pada item [nama]. Mohon perbaiki &amp; upload revisi.</td></tr>
+            <tr><td><span class="mbadge" style="background:#f0fdf4;color:#166534">Revisi Dikirim</span></td><td>Otomatis — saat OPD upload revisi.</td></tr>
+            <tr><td><span class="mbadge" style="background:#ffebee;color:#c62828">Ditolak</span></td><td>Ditolak: [alasan jelas]. OPD perlu buat pengajuan baru setelah koordinasi.</td></tr>
+            <tr><td><span class="mbadge" style="background:#e8f5e9;color:#2e7d32">Diterima</span></td><td>Tidak wajib. Opsional: Semua dokumen lengkap, sesuai DPA.</td></tr>
+            <tr><td><span class="mbadge" style="background:#e3f2fd;color:#1565c0">Proses e-Purchasing</span></td><td>Proses pembelian berjalan di e-Katalog. Estimasi selesai: [tgl].</td></tr>
+            <tr><td><span class="mbadge" style="background:#ede7f6;color:#4527a0">Selesai</span></td><td>Proses e-Purchasing selesai.</td></tr>
+          </tbody>
+        </table>
+        <div class="callout cl-success"><div class="callout-ico">✅</div><div>Catatan yang <strong>spesifik dan jelas</strong> membantu OPD memahami tindak lanjut yang diperlukan.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 9: FAQ + Tips ══ -->
+<div class="slide" id="s9">
+  <div class="pg-l">
+    <div class="content-page" data-pg="16">
+      <div class="ctag c-green">FAQ</div>
+      <div class="pg-title">Pertanyaan yang Sering Ditanyakan</div>
+      <div class="pg-body">
+        <div class="slist">
+          <div class="sitem"><div class="snum" style="background:#6b7280;font-size:9px">Q</div><div class="sc"><strong>Tidak bisa login?</strong><br>Hubungi PP instansi Anda atau Admin BPBJ untuk mendapatkan / mereset akun.</div></div>
+          <div class="sitem"><div class="snum" style="background:#6b7280;font-size:9px">Q</div><div class="sc"><strong>Instansi tidak ada di dropdown form?</strong><br>Minta PP untuk mendaftarkan nama instansi ke dalam sistem terlebih dahulu.</div></div>
+          <div class="sitem"><div class="snum" style="background:#6b7280;font-size:9px">Q</div><div class="sc"><strong>File gagal diupload?</strong><br>Pastikan ukuran file <strong>≤ 10 MB</strong>. Format yang diterima: PDF, Word, Excel, JPG, PNG.</div></div>
+          <div class="sitem"><div class="snum" style="background:#6b7280;font-size:9px">Q</div><div class="sc"><strong>Berapa lama PP memproses pengajuan?</strong><br>Umumnya <strong>1–3 hari kerja</strong>. Hubungi PP via WA jika lebih dari 3 hari belum ada update.</div></div>
+          <div class="sitem"><div class="snum" style="background:#6b7280;font-size:9px">Q</div><div class="sc"><strong>Tombol Upload Revisi tidak muncul?</strong><br>Hanya muncul saat status <em>Perlu Perbaikan</em> dan Anda login sebagai akun OPD.</div></div>
+          <div class="sitem"><div class="snum" style="background:#6b7280;font-size:9px">Q</div><div class="sc"><strong>Referensi Harga dari mana?</strong><br>Dari penyedia yang terdaftar aktif di e-Katalog LKPP — screenshot harga atau surat penawaran.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pg-r">
+    <div class="content-page" data-pg="17">
+      <div class="ctag c-green">Tips Penting</div>
+      <div class="pg-title">Hal yang Perlu Diingat</div>
+      <div class="pg-body">
+        <div class="ck-grid">
+          <div class="ck-item"><span>📝</span><div>Nama paket harus <strong>sama persis</strong> dengan yang ada di SIRUP</div></div>
+          <div class="ck-item"><span>✍️</span><div>KAK wajib <strong>sudah ditandatangani</strong> Kepala Dinas</div></div>
+          <div class="ck-item"><span>📱</span><div>Simpan nomor WA Pejabat Pengadaan instansi Anda</div></div>
+          <div class="ck-item"><span>📅</span><div>Ajukan lebih awal agar ada waktu revisi jika dibutuhkan</div></div>
+          <div class="ck-item"><span>✅</span><div>Cek dokumen bisa dibuka sebelum upload ke sistem</div></div>
+          <div class="ck-item"><span>🔒</span><div>Jangan kunci/password file dokumen yang diupload</div></div>
+          <div class="ck-item"><span>🛡️</span><div>Spektek harus sesuai nilai DPA instansi</div></div>
+          <div class="ck-item"><span>🔄</span><div>Refresh dashboard berkala untuk status terbaru</div></div>
+        </div>
+        <div class="callout cl-warn"><div class="callout-ico">⚠️</div><div><strong>Perubahan v2.0:</strong> Checklist review dokumen per-item (✅ OK / ❌ Tolak) <em>sudah dihapus</em>. PP langsung update status keseluruhan pengajuan.</div></div>
+        <div class="callout cl-success"><div class="callout-ico">🏛️</div><div>Butuh bantuan teknis? Hubungi <strong>Tim BPBJ Kota Surakarta</strong> via WhatsApp resmi atau kunjungi kantor BPBJ.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 10: BACK COVER (full width) ══ -->
+<div class="slide full" id="s10">
+  <div class="pg-r">
+    <div class="back-page">
+      <div class="bp-icon">🏛️</div>
+      <div class="bp-title">Terima Kasih!</div>
+      <div class="bp-sub">E-Book Tutorial E-Purchasing ini diterbitkan oleh BPBJ Kota Surakarta untuk mendukung kelancaran proses pengadaan barang dan jasa daerah yang transparan, efisien, dan akuntabel.</div>
+      <button class="bp-btn" onclick="goSlide(0)">← Kembali ke Cover</button>
+      <div class="bp-copy">© 2025 BPBJ Kota Surakarta · Sistem E-Purchasing v2.0</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /book -->
+</div><!-- /book-stage -->
+
+<!-- NAVIGATION -->
+<div class="nav-controls">
+  <button class="nbtn" id="btnPrev" onclick="navBy(-1)" disabled>← Sebelumnya</button>
+  <div class="dots" id="dotsWrap"></div>
+  <button class="nbtn next" id="btnNext" onclick="navBy(1)">Selanjutnya →</button>
+</div>
+
+<script>
+const TOTAL = 11;
+let cur = 0;
+
+function buildDots() {
+  const w = document.getElementById('dotsWrap');
+  w.innerHTML = '';
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.onclick = () => goSlide(i);
+    w.appendChild(d);
+  }
+}
+
+function updateUI() {
+  const pct = Math.round(((cur + 1) / TOTAL) * 100);
+  document.getElementById('pgfill').style.width = pct + '%';
+  document.getElementById('pgcount').textContent = 'Halaman ' + (cur + 1) + ' / ' + TOTAL;
+  document.getElementById('btnPrev').disabled = cur === 0;
+  document.getElementById('btnNext').disabled = cur === TOTAL - 1;
+  document.querySelectorAll('.dot').forEach((d, i) => d.className = 'dot' + (i === cur ? ' on' : ''));
+}
+
+function goSlide(n) {
+  if (n < 0 || n >= TOTAL || n === cur) return;
+  const dir = n > cur ? 1 : -1;
+
+  // hide old
+  const old = document.getElementById('s' + cur);
+  old.classList.remove('active');
+  old.style.animation = '';
+
+  cur = n;
+
+  // show new
+  const el = document.getElementById('s' + cur);
+  el.style.animation = 'none';
+  void el.offsetWidth; // reflow
+  el.style.animation = dir > 0
+    ? 'pgInRight 0.35s ease forwards'
+    : 'pgInLeft 0.35s ease forwards';
+  el.classList.add('active');
+
+  updateUI();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function navBy(d) { goSlide(cur + d); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navBy(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   navBy(-1);
+});
+
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 48) navBy(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+buildDots();
+updateUI();
+</script>
+</body>
+</html>
